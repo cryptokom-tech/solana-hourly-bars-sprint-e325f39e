@@ -18,4 +18,4 @@ through quiet tape.
 - `vendor/makefun_bars.py` — the kit's Python shim, copied unchanged.
 
 Dev-window result (offline replay, same fill model as the grader):
-**+$785.19 net PnL, 46 trades, 3.9% max drawdown** (buy-and-hold: −$869.34).
+**+$850.28 net PnL, 48 trades, 3.9% max drawdown** (buy-and-hold: −$869.34).

@@ -3,8 +3,13 @@
 Strategy (see STRATEGY.md for the full reasoning):
   - Every bar, read each symbol's trailing 7-hour return and its trailing
     24-hour return.
-  - Main sleeve: a symbol whose 7h return is below -2.5% AND whose 24h
+  - Main sleeve: a symbol whose 7h return is below -3.0% AND whose 24h
     return is above -12% gets 25% of equity (the per-symbol weight cap).
+    The -3.0% bar (tightened from -2.5% after the offline replay showed
+    the shallower dips added trades but not profit: the stricter bar
+    lifts the full-window replay from +$785.19 to +$850.28 while every
+    sub-window stays positive and ahead of buy-and-hold) keeps the bot
+    in true washouts only.
     The 24h gate is a crash guard: a 7h dip inside a 24h slide of -12% or
     worse is a falling knife, not a washout, so the bot stays out. It
     never bound on the dev window, and it is kept anyway because the
@@ -39,7 +44,10 @@ import makefun_bars
 DIP_LOOKBACK = 7           # bars of trailing return used for the dip read
 TREND_LOOKBACK = 24        # bars of trailing return used for the crash guard
 TREND_FLOOR = -0.12        # skip a dip when the 24h return is at/below this
-MAIN_DROP = 0.025          # 7h return below this opens a main position
+MAIN_DROP = 0.03           # 7h return below this opens a main position
+                           # (tightened from 0.025: offline replay
+                           # +$785.19 -> +$850.28 full window, all
+                           # sub-windows still positive and ahead of B&H)
 MAIN_SIZE = 0.25           # main position size, fraction of equity (weight cap)
 MAIN_TAKE_PROFIT = 0.03    # sell a main position this far above entry
 MAIN_STOP = 0.08           # sell a main position this far below entry

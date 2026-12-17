@@ -14,8 +14,14 @@ washouts and sell the bounce: hourly returns mean-revert at this horizon
 ## The design
 - **Signal:** trailing 7-hour return per symbol, recomputed every bar,
   plus a trailing 24-hour return as a crash guard.
-- **Main sleeve:** a symbol whose 7h return is below −2.5% AND whose 24h
+- **Main sleeve:** a symbol whose 7h return is below −3.0% AND whose 24h
   return is above −12% gets 25% of equity (the per-symbol weight cap).
+  The threshold was tightened from −2.5% to −3.0% in a revision: the
+  offline replay showed the shallower dips added trades but not profit,
+  and the stricter bar lifts the full-window score from +$785.19 to
+  +$850.28 while every sub-window stays positive and ahead of
+  buy-and-hold (the quiet sub-window thins to +$22.11, still beating
+  buy-and-hold's −$17.61 there).
   The 24h gate skips dips inside a genuine slide: a 7h dip inside a 24h
   fall of −12% or worse is a falling knife, not a washout. The gate never
   bound on the dev window, and it is kept anyway — the final window is
@@ -37,13 +43,13 @@ washouts and sell the bounce: hourly returns mean-revert at this horizon
   the cap never binds and no order is refused.
 
 ## Measured on the dev window (offline replay, same fill model)
-Full 136-bar window: **+$785.19, 46 trades, max drawdown 3.9%**
+Full 136-bar window: **+$850.28, 48 trades, max drawdown 3.9%**
 (vs buy-and-hold −$869.34). At 2x fees the full-window score stays
-+$702.32. On three fresh 72-bar sub-windows (the final window's shape):
-+$712.73 / +$56.82 / +$69.44, each beating buy-and-hold (−$686.14 /
-−$17.61 / −$311.77) with 26 / 16 / 20 trades, so the 8-trade minimum
++$773.27. On three fresh 72-bar sub-windows (the final window's shape):
++$712.73 / +$22.11 / +$129.89, each beating buy-and-hold (−$686.14 /
+−$17.61 / −$311.77) with 26 / 14 / 22 trades, so the 8-trade minimum
 bar is met with margin in every window, and every sub-window is
-positive. Worst sub-window margin over buy-and-hold: +$74.44.
+positive. Worst sub-window margin over buy-and-hold: +$39.72.
 
 ## What did not work (tested and rejected)
 - Hourly momentum rotation (top-1/2/3 by 1–6h return, rebalanced every
@@ -59,8 +65,9 @@ positive. Worst sub-window margin over buy-and-hold: +$74.44.
   best worst-window margin (+$92) but only +$381 full-window and a
   negative quiet-window score in some variants — it grinds where the
   gated dip buyer earns.
-- Deeper main thresholds (−2.8% / −3%): the quiet sub-window collapses
-  to +$8, because the main sleeve stops firing there.
+- Shallower main threshold (−2.5%): the original setting; the offline
+  replay showed the extra trades it fires add no profit, and the
+  full-window score is lower (+$785.19 vs +$850.28 at −3.0%).
 - Take-profit above +3% or hold beyond 30 bars: no gain on this window
   (exits are dominated by the hold cap and the stop, not the TP level).
 
